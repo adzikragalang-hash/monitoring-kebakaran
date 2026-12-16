@@ -2146,6 +2146,7 @@
         }
     </style>
     @include('components.header-time-visibility')
+    @include('components.monitoring-data-sync')
 </head>
 <body>
 
@@ -4100,31 +4101,50 @@
 
         function updatePerhutaniKphVisibility() {
             const showDetails = Boolean(activePerhutaniKph) || map.getZoom() >= 10;
+            const showOverview = !activePerhutaniBkph;
             [perhutaniOverviewLayersByKph, perhutaniDetailLayersByKph].forEach((layersByKph, index) => {
                 layersByKph.forEach((layer, kph) => {
                     const visible = (!activePerhutaniKph || kph === activePerhutaniKph)
                         && (!activePerhutaniProvinceKphs || activePerhutaniProvinceKphs.has(kph))
-                        && (index === 0 || showDetails);
+                        && (index === 0 ? showOverview : showDetails);
                     if (visible && !perhutaniLayer.hasLayer(layer)) perhutaniLayer.addLayer(layer);
                     if (!visible && perhutaniLayer.hasLayer(layer)) perhutaniLayer.removeLayer(layer);
                 });
             });
         }
 
-        function replacePerhutaniOverviewLayers(overviewByKph) {
+        function createPerhutaniOverviewLineLayer(style, lines, animate = false) {
+            const targetOpacity = Number(style.opacity);
+            const layer = L.polyline(lines, {
+                renderer: perhutaniRenderer,
+                color: style.color,
+                weight: Number(style.weight),
+                opacity: animate ? 0 : targetOpacity,
+                smoothFactor: 2.5,
+                interactive: false,
+            });
+
+            if (animate && targetOpacity > 0) {
+                const startedAt = performance.now();
+                const duration = 360;
+                const updateOpacity = now => {
+                    const progress = Math.min(1, (now - startedAt) / duration);
+                    layer.setStyle({ opacity: targetOpacity * progress });
+                    if (progress < 1) requestAnimationFrame(updateOpacity);
+                };
+                requestAnimationFrame(updateOpacity);
+            }
+
+            return layer;
+        }
+
+        function replacePerhutaniOverviewLayers(overviewByKph, animate = false) {
             removePerhutaniLayerMap(perhutaniOverviewLayersByKph);
             overviewByKph.forEach((styles, kph) => {
                 const layerGroup = L.layerGroup();
                 styles.forEach(style => {
                     if (!style.lines.length) return;
-                    layerGroup.addLayer(L.polyline(style.lines, {
-                        renderer: perhutaniRenderer,
-                        color: style.color,
-                        weight: Number(style.weight),
-                        opacity: Number(style.opacity),
-                        smoothFactor: 2.5,
-                        interactive: false,
-                    }));
+                    layerGroup.addLayer(createPerhutaniOverviewLineLayer(style, style.lines, animate));
                 });
                 perhutaniOverviewLayersByKph.set(kph, layerGroup);
             });
@@ -4192,7 +4212,7 @@
                     if (requestId !== perhutaniOverviewRequestId) return;
 
                     if (cachedEntries.every(([, styles]) => validPerhutaniOverviewStyles(styles))) {
-                        replacePerhutaniOverviewLayers(new Map(cachedEntries));
+                        replacePerhutaniOverviewLayers(new Map(cachedEntries), true);
                         perhutaniOverviewLoaded = true;
                         if (status) status.textContent = 'Cakupan Perhutani siap';
                         return;
@@ -4211,11 +4231,36 @@
                     validatePerhutaniResponse(response, 'Gagal memuat cakupan Perhutani');
 
                     const overviewByKph = new Map(kphNames.map(kph => [kph, new Map()]));
+                    const pendingByKph = new Map(kphNames.map(kph => [kph, new Map()]));
+                    removePerhutaniLayerMap(perhutaniOverviewLayersByKph);
+                    const overviewLayerGroups = new Map(kphNames.map(kph => {
+                        const layerGroup = L.layerGroup();
+                        perhutaniOverviewLayersByKph.set(kph, layerGroup);
+                        return [kph, layerGroup];
+                    }));
+                    updatePerhutaniKphVisibility();
                     let lineCount = 0;
+                    let pendingLineCount = 0;
+                    const flushOverviewBatch = () => {
+                        pendingByKph.forEach((styles, kph) => {
+                            const layerGroup = overviewLayerGroups.get(kph);
+                            styles.forEach(style => {
+                                if (style.lines.length) {
+                                    layerGroup.addLayer(createPerhutaniOverviewLineLayer(style, style.lines, true));
+                                }
+                            });
+                            styles.clear();
+                        });
+                        pendingLineCount = 0;
+                        if (status && lineCount) {
+                            status.textContent = `Menampilkan kawasan bertahap: ${lineCount.toLocaleString('id-ID')} garis...`;
+                        }
+                    };
                     await readPerhutaniNdjson(response, record => {
                         const kph = String(record.kph || '').trim();
                         const styles = overviewByKph.get(kph);
-                        if (!styles || !Array.isArray(record.coordinates)) return;
+                        const pendingStyles = pendingByKph.get(kph);
+                        if (!styles || !pendingStyles || !Array.isArray(record.coordinates)) return;
 
                         const coordinates = record.coordinates
                             .filter(point => Array.isArray(point) && point.length >= 2)
@@ -4226,27 +4271,27 @@
                         const color = /^#[0-9a-f]{6}$/i.test(record.color || '') ? record.color : '#0f766e';
                         const weight = Number(record.weight);
                         const opacity = Number(record.opacity);
-                        const style = {
+                        const styleData = {
                             color,
                             weight: Number.isFinite(weight) && weight > 0 ? weight : 1,
                             opacity: Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 0.8,
-                            lines: [],
                         };
-                        const styleKey = `${style.color}|${style.weight}|${style.opacity}`;
-                        if (!styles.has(styleKey)) styles.set(styleKey, style);
+                        const styleKey = `${styleData.color}|${styleData.weight}|${styleData.opacity}`;
+                        if (!styles.has(styleKey)) styles.set(styleKey, { ...styleData, lines: [] });
+                        if (!pendingStyles.has(styleKey)) pendingStyles.set(styleKey, { ...styleData, lines: [] });
                         styles.get(styleKey).lines.push(coordinates);
+                        pendingStyles.get(styleKey).lines.push(coordinates);
                         lineCount++;
-                        if (lineCount % 5000 === 0 && status) {
-                            status.textContent = `Menyiapkan cakupan Perhutani: ${lineCount.toLocaleString('id-ID')} garis...`;
-                        }
+                        pendingLineCount++;
+                        if (pendingLineCount >= 250) flushOverviewBatch();
                     });
                     if (requestId !== perhutaniOverviewRequestId) return;
+                    flushOverviewBatch();
 
                     const stylesByKph = new Map(Array.from(overviewByKph, ([kph, styles]) => [
                         kph,
                         Array.from(styles.values()),
                     ]));
-                    replacePerhutaniOverviewLayers(stylesByKph);
                     perhutaniOverviewLoaded = true;
                     void Promise.all(kphNames.map(kph =>
                         writePerhutaniCache(`overview:${kph}`, stylesByKph.get(kph) || [])
@@ -4254,6 +4299,7 @@
                     if (status) status.textContent = 'Cakupan Perhutani siap';
                 } catch (error) {
                     if (error.name !== 'AbortError' && requestId === perhutaniOverviewRequestId) {
+                        removePerhutaniLayerMap(perhutaniOverviewLayersByKph);
                         if (status) status.textContent = 'Cakupan Perhutani gagal dimuat.';
                         console.error('Gagal memuat cakupan Perhutani:', error);
                     }
@@ -4552,6 +4598,7 @@
             activePerhutaniBkph = nextBkph;
             activePerhutaniPetak = nextPetak;
             updatePerhutaniClickPanes();
+            updatePerhutaniKphVisibility();
             if (!map.hasLayer(perhutaniLayer)) return;
             void loadPerhutaniOverview();
 

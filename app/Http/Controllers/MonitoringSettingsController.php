@@ -61,6 +61,7 @@ class MonitoringSettingsController extends Controller
 
         return redirect()
             ->route('monitoring.settings')
-            ->with('status', 'Pengaturan wilayah monitoring berhasil disimpan.');
+            ->with('status', 'Pengaturan wilayah monitoring berhasil disimpan.')
+            ->with('monitoring_data_changed', true);
     }
 }

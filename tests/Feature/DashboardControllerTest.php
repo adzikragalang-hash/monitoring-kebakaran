@@ -131,6 +131,7 @@ class DashboardControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('MW (megawatt)', false)
+            ->assertSee('monitoring-kebakaran:data-changed', false)
             ->assertSee('id="mapNavigationLink"', false)
             ->assertSee('href="/" id="mapNavigationLink"', false)
             ->assertSee('action="/logout"', false)

@@ -398,6 +398,7 @@
     </style>
     @include('components.responsive-ui-styles')
     @include('components.header-time-visibility')
+    @include('components.monitoring-data-sync')
 </head>
 <body>
 <header class="header">
@@ -635,8 +636,13 @@
             settingsPanels.forEach(panel => {
                 panel.hidden = panel.id !== activePanelId;
             });
+            window.history.replaceState(null, '', `#${activePanelId}`);
         });
     });
+
+    const requestedPanelId = window.location.hash.slice(1);
+    const requestedTab = settingsTabs.find(tab => tab.getAttribute('aria-controls') === requestedPanelId);
+    if (requestedTab) requestedTab.click();
 
     document.querySelectorAll('[data-province-picker]').forEach(picker => {
         const search = picker.querySelector('.province-search');
@@ -674,5 +680,8 @@
         updatePicker();
     });
 </script>
+@if (session('monitoring_data_changed'))
+    <script>window.dispatchEvent(new Event('monitoring-data-changed'));</script>
+@endif
 </body>
 </html>

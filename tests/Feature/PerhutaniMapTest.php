@@ -675,11 +675,14 @@ class PerhutaniMapTest extends TestCase
     {
         $html = str_replace("\r\n", "\n", $this->get('/')->assertOk()->getContent());
 
+        $this->assertStringContainsString('monitoring-kebakaran:data-changed', $html);
         $this->assertStringContainsString('function loadSelectedPerhutaniKph(kph, bkph, petak, selectionKey)', $html);
         $this->assertStringContainsString("stream: '1',\n                kph,\n                zoom: '12',", $html);
         $this->assertStringContainsString("if (bkph) params.set('bkph', bkph);", $html);
         $this->assertStringContainsString("if (petak) params.set('petak', petak);", $html);
         $this->assertStringContainsString('const showDetails = Boolean(activePerhutaniKph) || map.getZoom() >= 10;', $html);
+        $this->assertStringContainsString('const showOverview = !activePerhutaniBkph;', $html);
+        $this->assertStringContainsString('&& (index === 0 ? showOverview : showDetails);', $html);
         $this->assertStringContainsString('perhutaniLoadedFullSelection === selectionKey', $html);
         $this->assertStringContainsString('fitPerhutaniSelection(layer, bkph, petak);', $html);
         $this->assertStringContainsString(
@@ -688,6 +691,19 @@ class PerhutaniMapTest extends TestCase
         );
         $this->assertStringContainsString('|| nextBkph !== activePerhutaniBkph', $html);
         $this->assertStringContainsString('|| nextPetak !== activePerhutaniPetak;', $html);
+    }
+
+    public function test_perhutani_overview_is_rendered_in_faded_batches_while_streaming(): void
+    {
+        $html = str_replace("\r\n", "\n", $this->get('/')->assertOk()->getContent());
+
+        $this->assertStringContainsString('function createPerhutaniOverviewLineLayer(style, lines, animate = false)', $html);
+        $this->assertStringContainsString('requestAnimationFrame(updateOpacity)', $html);
+        $this->assertStringContainsString('replacePerhutaniOverviewLayers(new Map(cachedEntries), true);', $html);
+        $this->assertStringContainsString('const pendingByKph = new Map(kphNames.map(kph => [kph, new Map()]));', $html);
+        $this->assertStringContainsString('if (pendingLineCount >= 250) flushOverviewBatch();', $html);
+        $this->assertStringContainsString('createPerhutaniOverviewLineLayer(style, style.lines, true)', $html);
+        $this->assertStringContainsString('Menampilkan kawasan bertahap:', $html);
     }
 
     public function test_main_map_exposes_the_perhutani_parcel_overlay(): void

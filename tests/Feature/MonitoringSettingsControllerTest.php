@@ -53,7 +53,9 @@ class MonitoringSettingsControllerTest extends TestCase
         $this->put('/pengaturan/monitoring', [
             'monitoring' => ['bali'],
             'telegram' => ['banten'],
-        ])->assertRedirect('/pengaturan/monitoring');
+        ])
+            ->assertRedirect('/pengaturan/monitoring')
+            ->assertSessionHas('monitoring_data_changed', true);
 
         $this->assertDatabaseHas('monitoring_regions', [
             'province' => 'Bali',
@@ -99,6 +101,8 @@ class MonitoringSettingsControllerTest extends TestCase
             ->assertSee('role="switch"', false)
             ->assertSee('id="perhutaniUploadDialog"', false)
             ->assertSee('data-open-perhutani-upload', false)
-            ->assertSee('Kelola Data KPH');
+            ->assertSee('Kelola Data KPH')
+            ->assertSee('monitoring-kebakaran:data-changed', false)
+            ->assertSee("new Event('monitoring-data-changed')", false);
     }
 }

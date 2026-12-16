@@ -1027,6 +1027,7 @@
         }
     </style>
     @include('components.header-time-visibility')
+    @include('components.monitoring-data-sync')
 </head>
 <body>
 

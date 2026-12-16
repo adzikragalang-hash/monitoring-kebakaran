@@ -393,6 +393,7 @@
                     message.className = 'perhutani-upload-message success';
                     message.textContent = result.message || 'Data KPH berhasil disimpan.';
                     form.reset();
+                    window.dispatchEvent(new Event('monitoring-data-changed'));
                     reloadTimer = window.setTimeout(() => window.location.reload(), 1200);
                 } catch (error) {
                     message.className = 'perhutani-upload-message error';
@@ -433,6 +434,7 @@
 
                 deleteMessage.className = 'perhutani-upload-message success';
                 deleteMessage.textContent = result.message || 'KPH berhasil dihapus.';
+                window.dispatchEvent(new Event('monitoring-data-changed'));
                 reloadTimer = window.setTimeout(() => window.location.reload(), 1200);
             } catch (error) {
                 deleteMessage.className = 'perhutani-upload-message error';
