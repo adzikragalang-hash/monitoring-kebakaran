@@ -4,6 +4,7 @@
     </IfModule>
 
     RewriteEngine On
+    RewriteBase /monitoring-kebakaran/
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

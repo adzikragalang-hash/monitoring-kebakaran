@@ -1,0 +1,96 @@
+<mxfile host="app.diagrams.net" pages="2">
+  <diagram id="use-case-login" name="Use Case">
+    <mxGraphModel dx="1180" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title1" value="Use Case Login dan Hak Akses" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="20" width="390" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_guest" value="Pengguna Belum Login" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="150" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_admin" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="420" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_super" value="Super Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="610" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="system" value="Sistem Monitoring Kebakaran" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#666666;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="90" width="820" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_login" value="Masuk ke Sistem" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="240" y="150" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_logout" value="Keluar dari Sistem" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="240" y="250" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_map" value="Mengakses Peta dan Hotspot" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="500" y="150" width="210" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_dashboard" value="Melihat Dashboard dan Ekspor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="500" y="250" width="210" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_upload" value="Mengelola Data Perhutani" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="500" y="350" width="210" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_settings" value="Mengakses Pengaturan Monitoring" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="500" y="480" width="230" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_update" value="Mengubah Pengaturan Monitoring" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="500" y="590" width="230" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="guest_login" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_guest" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_login" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_admin" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_login" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_logout" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_admin" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_logout" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_map" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_admin" target="uc_map">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_dash" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_admin" target="uc_dashboard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_upload" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_admin" target="uc_upload">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_map" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_map">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_dash" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_dashboard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_upload" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_upload">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_settings" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_settings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="super_update" value="" style="endArrow=none;html=1;" edge="1" parent="1" source="actor_super" target="uc_update">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="include_update" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeWidth=1;" edge="1" parent="1" source="uc_update" target="uc_settings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="XAwaDn-HNPK4_dwKWuWB" name="Page-2">
+    <mxGraphModel dx="730" dy="594" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

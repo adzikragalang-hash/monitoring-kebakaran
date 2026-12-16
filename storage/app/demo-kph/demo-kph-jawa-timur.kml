@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>DEMO KPH JAWA TIMUR - DATA UJI</name>
+    <Style id="demoParcel">
+      <LineStyle><color>ff29a36a</color><width>2</width></LineStyle>
+      <PolyStyle><color>4429a36a</color><fill>1</fill><outline>1</outline></PolyStyle>
+    </Style>
+    <Placemark>
+      <name>DEMO-JATIM-01</name>
+      <styleUrl>#demoParcel</styleUrl>
+      <description><![CDATA[<b>KPH</b> = DEMO KPH JAWA TIMUR<br><b>BKPH</b> = BKPH DEMO MALANG<br><b>RPH</b> = RPH DEMO MALANG<br><b>ANAK_PETAK</b> = A<br><b>DATA</b> = DATA UJI - BUKAN BATAS RESMI]]></description>
+      <Polygon>
+        <outerBoundaryIs><LinearRing><coordinates>
+          112.6260,-7.9820,0
+          112.6300,-7.9820,0
+          112.6300,-7.9780,0
+          112.6260,-7.9780,0
+          112.6260,-7.9820,0
+        </coordinates></LinearRing></outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>DEMO-JATIM-02</name>
+      <styleUrl>#demoParcel</styleUrl>
+      <description><![CDATA[<b>KPH</b> = DEMO KPH JAWA TIMUR<br><b>BKPH</b> = BKPH DEMO MALANG<br><b>RPH</b> = RPH DEMO MALANG<br><b>ANAK_PETAK</b> = B<br><b>DATA</b> = DATA UJI - BUKAN BATAS RESMI]]></description>
+      <Polygon>
+        <outerBoundaryIs><LinearRing><coordinates>
+          112.6300,-7.9820,0
+          112.6340,-7.9820,0
+          112.6340,-7.9780,0
+          112.6300,-7.9780,0
+          112.6300,-7.9820,0
+        </coordinates></LinearRing></outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>
