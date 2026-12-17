@@ -98,10 +98,13 @@ class TelegramService
                 $message = $update['message'] ?? [];
                 $updateChatId = (string) ($message['chat']['id'] ?? '');
 
-                if ($updateChatId === $this->chatId) {
-                    $text = trim((string) ($message['text'] ?? ''));
-                    if (preg_match('/^\/hotspotbaru(?:@[A-Za-z0-9_]+)?(?:\s|$)/i', $text) === 1
-                        && ! $this->sendRealtimeHotspotList($updateChatId)) {
+                $text = trim((string) ($message['text'] ?? ''));
+                if ($updateChatId !== ''
+                    && preg_match('/^\/hotspotbaru(?:@[A-Za-z0-9_]+)?(?:\s|$)/i', $text) === 1) {
+                    Log::info('Perintah /hotspotbaru diterima dari Telegram.', [
+                        'chat_id' => $updateChatId,
+                    ]);
+                    if (! $this->sendRealtimeHotspotList($updateChatId)) {
                         break;
                     }
                 }

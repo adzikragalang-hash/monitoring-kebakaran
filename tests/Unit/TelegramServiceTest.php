@@ -266,13 +266,13 @@ class TelegramServiceTest extends TestCase
         ]);
 
         app(TelegramService::class)->pollCommandUpdates();
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
 
         Http::assertSent(function ($request): bool {
             $data = $request->data();
 
             return str_ends_with($request->url(), '/sendMessage')
-                && ($data['chat_id'] ?? null) === '12345'
+                && in_array($data['chat_id'] ?? null, ['12345', '67890'], true)
                 && str_contains($data['text'] ?? '', 'Hotspot 12 Jam (1)')
                 && str_contains($data['text'] ?? '', 'HOTSPOT 12 JAM #1 · INDIKASI KEBAKARAN')
                 && str_contains($data['text'] ?? '', 'Subang')
@@ -290,6 +290,15 @@ class TelegramServiceTest extends TestCase
                 && substr_count($data['text'] ?? '', "\n") > 10
                 && ! str_contains($data['text'] ?? '', 'Aqua');
         });
+
+        Http::assertSent(fn ($request): bool =>
+            str_ends_with($request->url(), '/sendMessage')
+            && ($request->data()['chat_id'] ?? null) === '67890'
+        );
+        Http::assertSent(fn ($request): bool =>
+            str_ends_with($request->url(), '/sendMessage')
+            && ($request->data()['chat_id'] ?? null) === '12345'
+        );
     }
 
     public function test_it_returns_desa_in_the_resolved_region(): void

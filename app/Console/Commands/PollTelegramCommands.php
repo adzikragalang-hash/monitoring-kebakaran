@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\TelegramService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class PollTelegramCommands extends Command
 {
@@ -18,7 +19,15 @@ class PollTelegramCommands extends Command
         $timeout = max(1, min(30, (int) $this->option('interval')));
 
         do {
-            $telegram->pollCommandUpdates($timeout);
+            $lock = Cache::lock('telegram-poll-commands', $timeout + 10);
+
+            if ($lock->get()) {
+                try {
+                    $telegram->pollCommandUpdates($timeout);
+                } finally {
+                    $lock->release();
+                }
+            }
         } while ($this->option('loop'));
 
         return self::SUCCESS;
