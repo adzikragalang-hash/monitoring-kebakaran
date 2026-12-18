@@ -778,15 +778,20 @@
     <style>
         @media (max-width: 520px) {
             .header {
+                position: relative;
                 display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-columns: auto minmax(0, 1fr);
                 align-items: center;
-                gap: 6px 8px;
-                padding: 8px 10px 9px;
+                gap: 1px 8px;
+                min-height: 92px;
+                padding: 7px 10px 8px;
             }
 
             .header .brand {
-                display: contents;
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                width: 100%;
+                align-items: center;
             }
 
             .header .brand-logos {
@@ -796,46 +801,63 @@
             }
 
             .header .brand-logo {
-                width: min(106px, 100%);
+                width: 112px;
             }
 
             .header .brand .update-info {
                 grid-column: 1 / -1;
                 grid-row: 2;
-                gap: 3px;
-                font-size: 10px;
-                line-height: 1.35;
+                width: 100%;
+                gap: 1px;
+                font-size: 8.5px;
+                line-height: 1.05;
+                white-space: nowrap;
             }
 
             .header .brand .update-info > div {
-                align-items: baseline;
+                align-items: center;
                 gap: 3px 5px;
-                overflow-wrap: anywhere;
+                flex-wrap: nowrap;
+                white-space: nowrap;
             }
 
             .header .brand .update-info strong {
-                font-size: 10px;
+                font-size: 7px;
+            }
+
+            .header .brand .update-info .dot-live {
+                width: 4px;
+                height: 4px;
+                flex-basis: 4px;
+                box-shadow: 0 0 0 2px rgba(34,197,94,0.18);
             }
 
             .header .nav {
+                position: absolute;
+                top: 8px;
+                right: 8px;
                 grid-column: 2;
                 grid-row: 1;
                 align-self: center;
                 justify-content: flex-end;
-                gap: 2px;
+                gap: 1px;
                 width: auto;
-                max-width: calc(100vw - 148px);
+                max-width: calc(100vw - 174px);
                 flex-wrap: nowrap;
                 margin-left: 0;
                 padding: 2px;
+                border-radius: 8px;
             }
 
             .header .nav a,
             .header .nav button,
             .header .nav .perhutani-upload-trigger {
-                min-height: 40px;
-                padding: 6px 5px;
-                font-size: 10px;
+                min-height: 26px;
+                height: 26px;
+                padding: 3px 4px;
+                border-radius: 5px;
+                font-size: 8.5px;
+                white-space: nowrap;
             }
 
             .header .nav .settings-nav-link {
@@ -977,14 +999,14 @@
 
         @media (max-width: 380px) {
             .header .brand-logo {
-                width: min(96px, 100%);
+                width: 112px;
             }
 
             .header .nav {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                width: min(220px, calc(100vw - 140px));
-                max-width: calc(100vw - 140px);
+                display: flex;
+                grid-template-columns: none;
+                width: auto;
+                max-width: calc(100vw - 174px);
             }
 
             .header .nav > a,
@@ -1007,9 +1029,9 @@
             .header .nav a,
             .header .nav button,
             .header .nav .perhutani-upload-trigger {
-                min-height: 38px;
-                padding: 6px 7px;
-                font-size: 11px;
+                min-height: 26px;
+                padding: 3px 4px;
+                font-size: 8.5px;
             }
 
             .container {
@@ -1188,20 +1210,6 @@
             </div>
             <div class="chart-body">
                 <canvas id="chartTren"></canvas>
-            </div>
-        </div>
-        <div class="chart-card">
-            <div class="chart-head">
-                <h3>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path d="M3 20h18M7 20V10M12 20V4M17 20v-7"/>
-                    </svg>
-                    Top 10 Kabupaten
-                </h3>
-                <span class="chart-sub">Seluruh data tersimpan</span>
-            </div>
-            <div class="chart-body">
-                <canvas id="chartKabupaten"></canvas>
             </div>
         </div>
     </div>
@@ -1779,49 +1787,6 @@
                 },
                 x: {
                     ticks: { color: '#94a3b8', font: { size: 11 } },
-                    grid: { display: false }
-                }
-            }
-        }
-    });
-
-    // ============ CHART 2: Top 10 Kabupaten ============
-    const ctxKab = document.getElementById('chartKabupaten').getContext('2d');
-    new Chart(ctxKab, {
-        type: 'bar',
-        data: {
-            labels: @json($topKabupaten->pluck('kabupaten')),
-            datasets: [{
-                label: 'Jumlah Hotspot',
-                data: @json($topKabupaten->pluck('total')),
-                backgroundColor: [
-                    '#e74c3c', '#e67e22', '#f39c12', '#f1c40f', '#2ecc71',
-                    '#1abc9c', '#3498db', '#9b59b6', '#34495e', '#95a5a6'
-                ],
-                borderRadius: 6,
-                borderSkipped: false,
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                    padding: 10,
-                    cornerRadius: 8,
-                }
-            },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    ticks: { precision: 0, color: '#94a3b8', font: { size: 11 } },
-                    grid: { color: '#f1f5f9' }
-                },
-                y: {
-                    ticks: { color: '#475569', font: { size: 11, weight: '600' } },
                     grid: { display: false }
                 }
             }

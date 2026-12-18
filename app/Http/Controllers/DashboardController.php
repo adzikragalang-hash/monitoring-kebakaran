@@ -41,7 +41,6 @@ class DashboardController extends Controller
                 'jumlahTerdeteksi' => 0,
                 'jumlahIndikasi' => 0,
                 'jumlahPotensiTinggi' => 0,
-                'topKabupaten' => collect(),
                 'chartTanggal' => [],
                 'chartTotal' => [],
                 'updateTerakhir' => null,
@@ -141,15 +140,6 @@ class DashboardController extends Controller
         $jumlahIndikasi = $statusStats['indikasi_kebakaran'] ?? 0;
         $jumlahPotensiTinggi = $statusStats['potensi_tinggi'] ?? 0;
 
-        // ============ TOP 10 KABUPATEN ============
-        $topKabupaten = (clone $baseQuery)
-            ->select('kabupaten', DB::raw('count(*) as total'))
-            ->whereNotNull('kabupaten')
-            ->groupBy('kabupaten')
-            ->orderByDesc('total')
-            ->limit(10)
-            ->get();
-
         // ============ TREN 7 HARI TERAKHIR ============
         $tren7Hari = (clone $baseQuery)
             ->select(
@@ -220,7 +210,6 @@ class DashboardController extends Controller
             'jumlahTerdeteksi',
             'jumlahIndikasi',
             'jumlahPotensiTinggi',
-            'topKabupaten',
             'chartTanggal',
             'chartTotal',
             'updateTerakhir',

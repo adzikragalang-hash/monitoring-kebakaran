@@ -312,6 +312,15 @@ class TelegramService
             $lokasi = '• Wilayah administratif: Tidak tersedia';
         }
 
+        $perhutaniTitle = null;
+        if ($heading === 'HOTSPOT BARU' && $hotspot->is_perhutani) {
+            $kph = trim((string) ($hotspot->kph ?? ''));
+            $kphLabel = $kph !== ''
+                ? (str_starts_with(strtolower($kph), 'kph') ? $kph : 'KPH '.$kph)
+                : 'Kawasan Perhutani';
+            $perhutaniTitle = "{$heading} · {$statusLabel} · terdeteksi di kawasan {$kphLabel}";
+        }
+
         $latitude = is_numeric($hotspot->latitude)
             ? number_format((float) $hotspot->latitude, 5, '.', '')
             : (string) ($hotspot->latitude ?? '-');
@@ -320,8 +329,9 @@ class TelegramService
             : (string) ($hotspot->longitude ?? '-');
         $coordinates = $latitude.', '.$longitude;
         $googleMapsUrl = 'https://www.google.com/maps?q='.rawurlencode($coordinates);
+        $title = $perhutaniTitle ?? "{$heading} · {$statusLabel}";
         $lines = [
-            "{$emoji} <b>{$this->escapeTelegramHtml($heading)} · {$statusLabel}</b>",
+            "{$emoji} <b>{$this->escapeTelegramHtml($title)}</b>",
             '━━━━━━━━━━━━━━━━━━',
             '',
             '📍 <b>LOKASI</b>',
@@ -372,8 +382,6 @@ class TelegramService
             }
         }
 
-        $lines[] = '';
-        $lines[] = '⚠️ <i>Deteksi satelit adalah indikasi awal, bukan konfirmasi kebakaran. Kondisi perlu diverifikasi di lapangan.</i>';
         if ($includeMonitoringLink) {
             $lines[] = '';
             $lines[] = $this->monitoringLinkLine();

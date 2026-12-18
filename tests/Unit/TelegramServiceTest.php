@@ -122,6 +122,14 @@ class TelegramServiceTest extends TestCase
         $message = $method->invoke($service, $hotspot);
 
         $this->assertStringContainsString('HOTSPOT BARU · POTENSI TINGGI', $message);
+        $this->assertStringContainsString(
+            'HOTSPOT BARU · POTENSI TINGGI · terdeteksi di kawasan KPH BANTEN',
+            $message
+        );
+        $this->assertStringNotContainsString(
+            'Deteksi satelit adalah indikasi awal',
+            $message
+        );
         $this->assertStringContainsString('JAXA P-Tree (Himawari L2 WLF)', $message);
         $this->assertStringContainsString('• <b>Level api:</b> 3', $message);
         $this->assertStringContainsString('• <b>Keandalan data:</b> 5', $message);

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>Peta - Monitoring Kebakaran</title>
     @include('components.favicon')
 
@@ -333,7 +333,6 @@
             color: #1e293b;
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
-
         /* ============================================================
            FILTER PANEL — compact version
            ============================================================ */
@@ -1033,7 +1032,19 @@
             .header .coordinate-search .coordinate-search-close { width: 28px; padding: 0; }
         }
         @media (max-width: 520px) {
-            body.map-controls-idle .header { display: none; }
+            body.map-controls-idle .header {
+                display: flex;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                pointer-events: auto;
+            }
+            body.map-controls-idle #filterPanel {
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                pointer-events: auto;
+            }
         }
 
         /* ============ MAP WRAPPER ============ */
@@ -2143,6 +2154,107 @@
             .filter-panel {
                 max-height: min(78dvh, calc(100% - 24px));
             }
+        }
+
+        @media (max-width: 520px) {
+            .header .nav {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                display: flex;
+                width: auto;
+                max-width: calc(100vw - 174px);
+                height: 34px;
+                padding: 2px;
+                gap: 1px;
+                flex-wrap: nowrap;
+                border-radius: 8px;
+            }
+
+            .header .nav a,
+            .header .nav button,
+            .header .nav .perhutani-upload-trigger,
+            .header .nav .settings-nav-link {
+                min-height: 26px;
+                height: 26px;
+                padding: 3px 4px;
+                border-radius: 5px;
+                font-size: 8.5px;
+                line-height: 1;
+                white-space: nowrap;
+            }
+
+            .header .nav .settings-nav-link span {
+                display: none;
+            }
+
+            .header .nav .settings-nav-link svg {
+                width: 10px;
+                height: 10px;
+            }
+
+            .header {
+                position: relative !important;
+                width: 100% !important;
+                min-height: 92px;
+                padding: 7px 10px 8px !important;
+            }
+
+            .header .brand {
+                display: grid !important;
+                grid-template-columns: auto minmax(0, 1fr);
+                width: 100% !important;
+                align-items: center !important;
+            }
+
+            .header .brand-logos {
+                grid-column: 1;
+                grid-row: 1;
+                padding: 3px 5px;
+            }
+
+            .header .brand-logo {
+                width: 112px;
+            }
+
+            .header .brand .update-info {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                width: 100%;
+                gap: 1px;
+                font-size: 8.5px;
+                line-height: 1.05;
+                white-space: nowrap;
+            }
+
+            .header .brand .update-info > div,
+            .header .brand .update-info strong,
+            .header .brand .update-info span {
+                flex-wrap: nowrap !important;
+                white-space: nowrap !important;
+            }
+
+            .header .brand .update-info strong {
+                font-size: 7px !important;
+            }
+
+            .header .brand .update-info .dot-live {
+                width: 4px;
+                height: 4px;
+                flex-basis: 4px;
+                box-shadow: 0 0 0 2px rgba(34,197,94,0.18);
+            }
+
+            .floating-filter-btn {
+                top: calc(100% + 10px) !important;
+                left: 10px !important;
+            }
+
+            .header .coordinate-search-control {
+                top: calc(100% + 10px) !important;
+                right: 10px !important;
+            }
+
         }
     </style>
     @include('components.header-time-visibility')
@@ -4857,6 +4969,7 @@
             if (open) {
                 filterPanel.scrollTop = 0;
                 filterPanel.classList.remove('collapsed');
+                document.body.classList.remove('map-controls-idle');
                 btnShowFilter?.classList.remove('visible');
             } else {
                 filterPanel.classList.add('collapsed');
@@ -4868,6 +4981,16 @@
         let mapControlsIdleTimer;
 
         function hideMapControlsWhenIdle() {
+            if (window.matchMedia('(max-width: 520px)').matches) {
+                document.body.classList.remove('map-controls-idle');
+                return;
+            }
+
+            if (filterPanel && !filterPanel.classList.contains('collapsed')) {
+                mapControlsIdleTimer = window.setTimeout(hideMapControlsWhenIdle, mapControlsIdleDelay);
+                return;
+            }
+
             const activeElement = document.activeElement;
             if (activeElement && (
                 document.querySelector('.header')?.contains(activeElement)
