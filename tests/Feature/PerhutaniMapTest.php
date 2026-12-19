@@ -185,19 +185,16 @@ class PerhutaniMapTest extends TestCase
             [107.60, -7.01],
             [107.60, -7.00],
         ];
-        $simplifiedRing = [
-            [107.60, -7.00],
-            [107.61, -7.00],
-            [107.61, -7.01],
-            [107.60, -7.01],
-            [107.60, -7.00],
-        ];
         PerhutaniArea::create([
             'kph' => 'BANDUNG UTARA',
             'geometry' => json_encode([
                 'type' => 'Polygon',
                 'coordinates' => [$ring],
             ], JSON_THROW_ON_ERROR),
+            'min_longitude' => 107.60,
+            'min_latitude' => -7.01,
+            'max_longitude' => 107.61,
+            'max_latitude' => -7.00,
             'attributes' => [
                 '_KML_LINE_COLOR' => '#123456',
                 '_KML_LINE_WIDTH' => 2.5,
@@ -221,10 +218,16 @@ class PerhutaniMapTest extends TestCase
         $this->assertCount(1, $lines);
         $overviewLine = json_decode($lines[0], true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame('BANDUNG UTARA', $overviewLine['kph']);
-        $this->assertSame('#123456', $overviewLine['color']);
-        $this->assertSame(2.5, $overviewLine['weight']);
-        $this->assertSame(0.6, $overviewLine['opacity']);
-        $this->assertEquals($simplifiedRing, $overviewLine['coordinates']);
+        $this->assertSame('#0f766e', $overviewLine['color']);
+        $this->assertEquals(1.0, $overviewLine['weight']);
+        $this->assertEquals(0.8, $overviewLine['opacity']);
+        $this->assertEquals([
+            [107.60, -7.01],
+            [107.61, -7.01],
+            [107.61, -7.00],
+            [107.60, -7.00],
+            [107.60, -7.01],
+        ], $overviewLine['coordinates']);
     }
 
     public function test_viewport_stream_contains_only_properties_needed_to_draw_parcels(): void

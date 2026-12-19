@@ -547,46 +547,41 @@ class HotspotController extends Controller
         if ($request->boolean('overview')) {
             $overviewQuery = clone $query;
             $overviewQuery->whereNotNull('kph')->where('kph', '!=', '');
-            $overviewLines = (function () use ($overviewQuery, $simplificationTolerance): \Generator {
-                foreach ($overviewQuery->select(['id', 'kph', 'geometry', 'attributes'])->lazyById(1000) as $area) {
-                    $geometry = json_decode((string) $area->geometry, true);
-                    if (!is_array($geometry)) {
+            $overviewLines = (function () use ($overviewQuery): \Generator {
+                $summaries = $overviewQuery
+                    ->select(['kph'])
+                    ->selectRaw('MIN(min_longitude) AS min_longitude')
+                    ->selectRaw('MIN(min_latitude) AS min_latitude')
+                    ->selectRaw('MAX(max_longitude) AS max_longitude')
+                    ->selectRaw('MAX(max_latitude) AS max_latitude')
+                    ->groupBy('kph')
+                    ->orderBy('kph')
+                    ->get();
+
+                foreach ($summaries as $summary) {
+                    $minLongitude = (float) $summary->min_longitude;
+                    $minLatitude = (float) $summary->min_latitude;
+                    $maxLongitude = (float) $summary->max_longitude;
+                    $maxLatitude = (float) $summary->max_latitude;
+
+                    if (!is_finite($minLongitude) || !is_finite($minLatitude)
+                        || !is_finite($maxLongitude) || !is_finite($maxLatitude)) {
                         continue;
                     }
 
-                    $geometry = $this->simplifyPerhutaniGeometry($geometry, $simplificationTolerance);
-                    $polygons = match ($geometry['type'] ?? null) {
-                        'Polygon' => [$geometry['coordinates'] ?? []],
-                        'MultiPolygon' => $geometry['coordinates'] ?? [],
-                        default => [],
-                    };
-                    $attributes = is_array($area->attributes) ? $area->attributes : [];
-                    $color = $attributes['_KML_LINE_COLOR'] ?? '';
-                    $color = is_string($color) && preg_match('/^#[0-9a-f]{6}$/i', $color)
-                        ? $color
-                        : '#0f766e';
-                    $weight = is_numeric($attributes['_KML_LINE_WIDTH'] ?? null)
-                        ? (float) $attributes['_KML_LINE_WIDTH']
-                        : 1.0;
-                    $opacity = is_numeric($attributes['_KML_LINE_OPACITY'] ?? null)
-                        ? (float) $attributes['_KML_LINE_OPACITY']
-                        : 0.8;
-
-                    foreach ($polygons as $rings) {
-                        foreach ($rings as $ring) {
-                            if (!is_array($ring) || count($ring) < 2) {
-                                continue;
-                            }
-
-                            yield [
-                                'kph' => $area->kph,
-                                'color' => $color,
-                                'weight' => $weight > 0 ? $weight : 1.0,
-                                'opacity' => max(0, min(1, $opacity)),
-                                'coordinates' => $ring,
-                            ];
-                        }
-                    }
+                    yield [
+                        'kph' => $summary->kph,
+                        'color' => '#0f766e',
+                        'weight' => 1.0,
+                        'opacity' => 0.8,
+                        'coordinates' => [
+                            [$minLongitude, $minLatitude],
+                            [$maxLongitude, $minLatitude],
+                            [$maxLongitude, $maxLatitude],
+                            [$minLongitude, $maxLatitude],
+                            [$minLongitude, $minLatitude],
+                        ],
+                    ];
                 }
             })();
 
