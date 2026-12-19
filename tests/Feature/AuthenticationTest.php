@@ -179,6 +179,17 @@ class AuthenticationTest extends TestCase
         $this->assertStringStartsWith('https://', (string) $location);
     }
 
+    public function test_http_requests_are_redirected_to_https(): void
+    {
+        config([
+            'app.env' => 'production',
+            'app.url' => 'https://localhost',
+        ]);
+
+        $this->get('http://localhost/login')
+            ->assertRedirect('https://localhost/login');
+    }
+
     public function test_guests_cannot_access_application_pages_or_apis(): void
     {
         $this->get('/')->assertRedirect(route('login'));

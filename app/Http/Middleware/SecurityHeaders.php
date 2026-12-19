@@ -10,6 +10,17 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $appUrl = (string) config('app.url');
+        $mustUseHttps = app()->isProduction()
+            || str_starts_with(strtolower($appUrl), 'https://');
+
+        if ($mustUseHttps && ! $request->isSecure()) {
+            $httpsUrl = 'https://' . $request->getHost()
+                . $request->getRequestUri();
+
+            return redirect()->to($httpsUrl, 308);
+        }
+
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');

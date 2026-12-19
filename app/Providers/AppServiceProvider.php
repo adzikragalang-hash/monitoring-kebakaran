@@ -24,7 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (app()->isProduction()) {
+        $appUrl = (string) config('app.url');
+        if (app()->isProduction() || str_starts_with(strtolower($appUrl), 'https://')) {
             URL::forceScheme('https');
         }
 
