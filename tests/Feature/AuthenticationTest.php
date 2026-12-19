@@ -164,6 +164,21 @@ class AuthenticationTest extends TestCase
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
     }
 
+    public function test_forwarded_https_proxy_generates_https_login_redirect(): void
+    {
+        $this->get('/', [
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'pakawan.divrejanten.my.id',
+        ])->assertRedirect();
+
+        $location = $this->get('/', [
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'pakawan.divrejanten.my.id',
+        ])->headers->get('Location');
+
+        $this->assertStringStartsWith('https://', (string) $location);
+    }
+
     public function test_guests_cannot_access_application_pages_or_apis(): void
     {
         $this->get('/')->assertRedirect(route('login'));

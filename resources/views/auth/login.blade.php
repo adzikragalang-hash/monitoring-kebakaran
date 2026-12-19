@@ -141,7 +141,7 @@
         </section>
 
         <section class="form-panel" aria-labelledby="login-heading">
-            <form class="login-form" method="POST" action="{{ rtrim(request()->getBaseUrl(), '/') }}/login">
+            <form class="login-form" method="POST" action="{{ route('login.store') }}">
                 @csrf
                 <div class="form-heading">
                     <div class="eyebrow">AKSES SISTEM</div>
