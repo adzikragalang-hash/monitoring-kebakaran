@@ -1051,6 +1051,35 @@
                 pointer-events: none;
                 transform: translateY(-8px);
             }
+            .dropdown-menu.portal-open {
+                left: 10px !important;
+                right: 10px !important;
+                top: auto !important;
+                width: auto !important;
+                max-height: min(42dvh, 360px) !important;
+                border: 1px solid #dbe7df;
+                border-radius: 16px;
+                padding: 8px;
+                box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.24);
+            }
+            .dropdown-menu.portal-open .dropdown-search {
+                min-height: 44px;
+                font-size: 16px;
+            }
+            .dropdown-menu.portal-open .dropdown-item {
+                min-height: 44px;
+                padding: 10px 12px;
+                font-size: 13px;
+                white-space: normal;
+            }
+            body.dropdown-open::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                z-index: 2050;
+                background: rgba(15, 23, 42, 0.18);
+                pointer-events: auto;
+            }
         }
 
         /* ============ MAP WRAPPER ============ */
@@ -3218,6 +3247,9 @@
                 dropdownPortals.delete(wrap);
             }
             wrap.classList.remove('open');
+            if (!document.querySelector('.dropdown.open')) {
+                document.body.classList.remove('dropdown-open');
+            }
         }
 
         function closeAllDropdowns(except = null) {
@@ -3234,6 +3266,17 @@
             const viewportHeight = viewport?.height || window.innerHeight;
             const viewportTop = viewport?.offsetTop || 0;
             const viewportBottom = viewportTop + viewportHeight;
+            if (window.matchMedia('(max-width: 520px)').matches) {
+                const sheetBottom = Math.max(edge, window.innerHeight - viewportBottom + edge);
+                menu.style.bottom = `${sheetBottom}px`;
+                menu.style.top = 'auto';
+                menu.style.left = '10px';
+                menu.style.right = '10px';
+                menu.style.width = 'auto';
+                menu.style.maxHeight = `min(42dvh, ${Math.max(180, viewportHeight * 0.42)}px)`;
+                menu.style.overflowY = 'auto';
+                return;
+            }
             const availableBelow = viewportBottom - rect.bottom - edge - gap;
             const availableAbove = rect.top - edge - gap;
             const opensAbove = availableBelow < 170 && availableAbove > availableBelow;
@@ -3258,6 +3301,9 @@
             if (wrap.id === 'dropdownKph') menu.classList.add('dropdown-menu-kph');
             wrap.classList.add('open');
             dropdownPortals.set(wrap, { menu, placeholder });
+            if (window.matchMedia('(max-width: 520px)').matches) {
+                document.body.classList.add('dropdown-open');
+            }
             positionDropdown(wrap, toggle, menu);
         }
 
