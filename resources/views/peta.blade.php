@@ -1033,17 +1033,23 @@
         }
         @media (max-width: 520px) {
             body.map-controls-idle .header {
-                display: flex;
-                opacity: 1;
-                visibility: visible;
-                transform: none;
-                pointer-events: auto;
+                display: none;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translateY(-10px);
             }
             body.map-controls-idle #filterPanel {
-                opacity: 1;
-                visibility: visible;
-                transform: none;
-                pointer-events: auto;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translateY(-14px) scaleY(0.96);
+            }
+            body.map-controls-idle .floating-filter-btn {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translateY(-8px);
             }
         }
 
@@ -2198,6 +2204,11 @@
                 width: 100% !important;
                 min-height: 92px;
                 padding: 7px 10px 8px !important;
+            }
+
+            body.map-controls-idle .map-wrapper {
+                flex: 1 1 100dvh;
+                height: 100dvh;
             }
 
             .header .brand {
@@ -4982,7 +4993,8 @@
 
         function hideMapControlsWhenIdle() {
             if (window.matchMedia('(max-width: 520px)').matches) {
-                document.body.classList.remove('map-controls-idle');
+                setFilterPanel(false);
+                document.body.classList.add('map-controls-idle');
                 return;
             }
 
