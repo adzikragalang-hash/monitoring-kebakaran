@@ -3226,11 +3226,15 @@
             });
         }
 
-        function openDropdown(wrap, toggle, menu) {
+        function positionDropdown(wrap, toggle, menu) {
             const rect = toggle.getBoundingClientRect();
             const gap = 6;
             const edge = 10;
-            const availableBelow = window.innerHeight - rect.bottom - edge - gap;
+            const viewport = window.visualViewport;
+            const viewportHeight = viewport?.height || window.innerHeight;
+            const viewportTop = viewport?.offsetTop || 0;
+            const viewportBottom = viewportTop + viewportHeight;
+            const availableBelow = viewportBottom - rect.bottom - edge - gap;
             const availableAbove = rect.top - edge - gap;
             const opensAbove = availableBelow < 170 && availableAbove > availableBelow;
             const availableHeight = Math.max(80, Math.min(240, opensAbove ? availableAbove : availableBelow));
@@ -3238,19 +3242,23 @@
                 ? Math.min(Math.max(rect.width, 240), window.innerWidth - edge * 2)
                 : rect.width;
             const left = Math.max(edge, Math.min(rect.left, window.innerWidth - menuWidth - edge));
-            const placeholder = document.createComment('dropdown menu portal');
-            menu.parentNode.insertBefore(placeholder, menu);
-            document.body.appendChild(menu);
-            menu.classList.add('portal-open');
-            if (wrap.id === 'dropdownKph') menu.classList.add('dropdown-menu-kph');
             menu.style.left = `${left}px`;
             menu.style.width = `${menuWidth}px`;
             menu.style.maxHeight = `${availableHeight}px`;
             menu.style.overflowY = 'auto';
             menu.style.top = opensAbove ? 'auto' : `${rect.bottom + gap}px`;
-            menu.style.bottom = opensAbove ? `${window.innerHeight - rect.top + gap}px` : 'auto';
+            menu.style.bottom = opensAbove ? `${viewportBottom - rect.top + gap}px` : 'auto';
+        }
+
+        function openDropdown(wrap, toggle, menu) {
+            const placeholder = document.createComment('dropdown menu portal');
+            menu.parentNode.insertBefore(placeholder, menu);
+            document.body.appendChild(menu);
+            menu.classList.add('portal-open');
+            if (wrap.id === 'dropdownKph') menu.classList.add('dropdown-menu-kph');
             wrap.classList.add('open');
             dropdownPortals.set(wrap, { menu, placeholder });
+            positionDropdown(wrap, toggle, menu);
         }
 
         function initDropdown(wrapperId, toggleId, labelId, onChange, multiSelect = false) {
@@ -3856,8 +3864,23 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeAllDropdowns();
         });
-        window.addEventListener('resize', () => closeAllDropdowns());
-        filterPanel?.addEventListener('scroll', () => closeAllDropdowns(), { passive: true });
+        window.addEventListener('resize', () => {
+            if (window.matchMedia('(pointer: fine)').matches) {
+                closeAllDropdowns();
+            }
+        });
+        window.visualViewport?.addEventListener('resize', () => {
+            document.querySelectorAll('.dropdown.open').forEach(wrap => {
+                const toggle = wrap.querySelector('.dropdown-toggle');
+                const menu = wrap.querySelector('.dropdown-menu');
+                if (toggle && menu) positionDropdown(wrap, toggle, menu);
+            });
+        });
+        filterPanel?.addEventListener('scroll', () => {
+            if (!document.activeElement?.classList.contains('dropdown-search')) {
+                closeAllDropdowns();
+            }
+        }, { passive: true });
 
         document.querySelectorAll('.chip input[type="checkbox"]').forEach(cb => {
             cb.addEventListener('change', function () {
@@ -4992,22 +5015,20 @@
         let mapControlsIdleTimer;
 
         function hideMapControlsWhenIdle() {
-            if (window.matchMedia('(max-width: 520px)').matches) {
-                setFilterPanel(false);
-                document.body.classList.add('map-controls-idle');
-                return;
-            }
-
-            if (filterPanel && !filterPanel.classList.contains('collapsed')) {
-                mapControlsIdleTimer = window.setTimeout(hideMapControlsWhenIdle, mapControlsIdleDelay);
-                return;
-            }
-
+            const openDropdown = document.querySelector('.dropdown.open');
+            const portalMenu = document.querySelector('.dropdown-menu.portal-open');
             const activeElement = document.activeElement;
-            if (activeElement && (
-                document.querySelector('.header')?.contains(activeElement)
-                || filterPanel?.contains(activeElement)
-            )) {
+            const isFilterInteractionActive = !!(
+                (filterPanel && !filterPanel.classList.contains('collapsed'))
+                || openDropdown
+                || (portalMenu && (portalMenu.contains(activeElement) || openDropdown))
+                || (activeElement && (
+                    document.querySelector('.header')?.contains(activeElement)
+                    || filterPanel?.contains(activeElement)
+                ))
+            );
+
+            if (isFilterInteractionActive) {
                 mapControlsIdleTimer = window.setTimeout(hideMapControlsWhenIdle, mapControlsIdleDelay);
                 return;
             }
